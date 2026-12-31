@@ -67,7 +67,9 @@ The proposal named Amazon Bedrock. The new AWS account was refused every Bedrock
 
 ## Evidence
 
-See `evidence/README.md`. Video: ADD LINK. Decision note: ADD LINK.
+[Evidence index](evidence/README.md) · [Technical decision note](docs/technical-decision-note.docx) · [Proposal](docs/proposal.docx). The demonstration video is submitted separately on Moodle.
+
+The registry holds two versions. Version 1 (`fwa-v2`) is approved and was deployed. Version 2 (`fwa-v3`) uses character n-grams to handle misspelt complaints, passed the gate, and was left pending approval. The first release, `fwa-v1`, was never registered because its training step was refused by the account limit, and hence `src/train.py` now holds the `fwa-v3` settings.
 
 ## Reused code and own contributions
 
@@ -77,7 +79,11 @@ See `evidence/README.md`. Video: ADD LINK. Decision note: ADD LINK.
 | `src/train.py`, `src/evaluate.py`, `src/action.py`, `scripts/smoke-containers.sh`, `ci.yml` | Same repository | New labels, two release criteria, regularisation setting, and unit-test step |
 | `Dockerfile`, `pipeline.yaml`, `scripts/deploy.sh`, `scripts/pipeline-definition.py` | Same repository | Training and evaluation moved from SageMaker jobs to Lambda steps, two-condition gate |
 | `guardrail.yaml` (optional, not deployed) | [Bedrock workshop repository](https://github.com/rav94/ai-signal-insight-action-workshop) | Extracted to its own stack, NIC pattern added |
-| `src/app.py`, `src/safe_fm.py`, `src/gemini_client.py`, `src/pipeline_lambda.py`, `src/gate.py`, `gate.json`, `tests/`, `prompt.txt`, `data/`, `events/` | Added for this project | DECLARE AI ASSISTANCE HERE, as module policy requires |
+| `src/app.py`, `src/safe_fm.py`, `src/gemini_client.py`, `src/pipeline_lambda.py`, `src/gate.py`, `gate.json`, `tests/`, `prompt.txt`, `data/`, `events/` | Added for this project | See the AI assistance statement below |
+
+## AI assistance
+
+Claude (Anthropic) was used to plan the work, write and debug much of the code listed as added or changed above, generate the synthetic complaints, and draft the documents. The author set up the accounts, ran the tests and deployments, approved the model and recorded the demonstration.
 
 ## Clean-up
 
