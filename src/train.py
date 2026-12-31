@@ -13,7 +13,7 @@ data_path = Path(os.environ.get("WORKSHOP_DATA_PATH", ROOT / "data/complaints.cs
 X_train, X_test, y_train, y_test = split_complaints(data_path)
 
 model = Pipeline([
-    ("tfidf", TfidfVectorizer(ngram_range=(1, 2))),
+    ("tfidf", TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5))),
     ("classifier", LogisticRegression(C=10, max_iter=1000, random_state=42)),
 ])
 model.fit(X_train, y_train)
