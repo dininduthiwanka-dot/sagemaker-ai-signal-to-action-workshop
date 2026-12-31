@@ -1,0 +1,4 @@
+{
+  "min_critical_recall": 0.80,
+  "min_macro_f1": 0.75
+}

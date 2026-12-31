@@ -1,65 +1,241 @@
 text,label
-I was charged twice for my monthly plan,billing
-The invoice shows the wrong tax amount,billing
-My refund has not arrived yet,billing
-Please explain this unexpected subscription fee,billing
-My credit card was billed after cancellation,billing
-I need a copy of my payment receipt,billing
-The discount code did not reduce my bill,billing
-I was overcharged for the premium package,billing
-The renewal payment failed but funds were deducted,billing
-Can you correct the amount on my invoice,billing
-I need to change the billing address,billing
-Why was my card charged again today,billing
-The payment went through but the invoice is missing,billing
-Please refund the duplicate transaction,billing
-My subscription price increased without notice,billing
-The bank statement lists two separate charges,billing
-The mobile app crashes when I open the dashboard,technical
-Login fails with an authentication error,technical
-The API returns a 500 status code,technical
-The page freezes when uploading a file,technical
-I cannot reset my password using the email link,technical
-The integration stopped syncing data,technical
-Our dashboard is displaying a blank screen,technical
-The website loads very slowly after the update,technical
-The webhook is sending invalid payloads,technical
-The application keeps logging me out,technical
-Exporting reports causes the browser to hang,technical
-The search feature is not returning any results,technical
-The notification settings are not saving,technical
-I get a timeout error while opening reports,technical
-The service is unavailable on my phone,technical
-The latest release broke the login form,technical
-My package arrived three days late,delivery
-The parcel was delivered to the wrong house,delivery
-Tracking information has not updated for a week,delivery
-My order is still missing after dispatch,delivery
-The courier left my package outside in the rain,delivery
-When will my replacement item be shipped,delivery
-The delivery driver never contacted me,delivery
-My order has not reached the pickup point,delivery
-The shipment was marked delivered but I have nothing,delivery
-I received a damaged box from the courier,delivery
-Please update the shipping address before dispatch,delivery
-The estimated delivery date has passed,delivery
-The tracking number is not recognized,delivery
-My express delivery is delayed,delivery
-The parcel was returned before I could collect it,delivery
-Part of my order did not arrive in the shipment,delivery
-The support agent was rude during our call,service
-Nobody responded to my complaint for two days,service
-Customer service closed my ticket without helping,service
-I had a great interaction with the help desk,service
-The representative gave me incorrect information,service
-I was transferred between multiple support teams,service
-The support team never followed up on my request,service
-I would like to speak with a manager,service
-The agent was polite but could not resolve my concern,service
-It took too long to reach a human representative,service
-My support ticket was ignored,service
-The helpline staff were unprofessional,service
-I want to leave feedback about your customer service,service
-The support response was unhelpful,service
-Nobody answered the phone at the contact center,service
-The representative ended the chat unexpectedly,service
+Teams meetings are choppy because the connection is weak,slow_speed
+My quota disappeared right after I topped up,billing_recharge
+The power adapter gets very hot and smells burnt,device_sim
+Watching lectures online is impossible with this buffering,slow_speed
+I recharged 1000 rupees and the balance still shows zero,billing_recharge
+The renewal date on my plan is wrong,billing_recharge
+The router restarts by itself every hour,device_sim
+Why does my balance go down when I am not using it,billing_recharge
+"Internet was quick when I joined, now it is a snail",slow_speed
+My son cannot play online because of constant lag,slow_speed
+I would like to upgrade to a router with wifi 6,device_sim
+The router makes a buzzing noise and the lights flicker,device_sim
+My top up went to a different account number,billing_recharge
+Your courier delivered the wrong router model,device_sim
+The SIM slot is broken and the card falls out,device_sim
+Your 4G home package is slower than my old phone,slow_speed
+Home broadband is out and I work from home,no_connection
+The fast package upgrade made no difference to my speed,slow_speed
+Router says no service and I cannot get online,no_connection
+The box fell and the antenna port is cracked,device_sim
+"The whole lane has no coverage today, neighbours are also offline",no_connection
+"Wifi range is short, do you sell an extender",device_sim
+"Downloads crawl at night, mornings are fine",slow_speed
+Still offline after your technician closed the ticket,no_connection
+I would like to change from monthly billing to prepaid,billing_recharge
+The service is unavailable again and support is not answering,no_connection
+The speed is reduced though I have not finished my data,slow_speed
+My work files sync very slowly over this connection,slow_speed
+My package ended early and I lost the remaining data,billing_recharge
+The invoice lists an installation fee I already paid,billing_recharge
+Pictures on social media take a long time to show,slow_speed
+"Complete loss of service at our clinic, this is urgent",no_connection
+The device I returned for repair has not come back,device_sim
+What is the cheapest prepaid package for home use,billing_recharge
+"Dead connection, please send someone today",no_connection
+Router firmware update is stuck at 60 percent,device_sim
+The screen on the pocket router is broken,device_sim
+Netflix drops to blurry picture every night,slow_speed
+I need to replace a damaged SIM,device_sim
+Zero bars for the last four hours,no_connection
+"I need a faster connection, this one cannot handle one video call",slow_speed
+Wrong package was activated when I topped up,billing_recharge
+Large downloads fail because the rate is so low,slow_speed
+There is no coverage inside or outside the house now,no_connection
+My new router will not pair using the WPS button,device_sim
+Speed drops whenever the neighbours come home from work,slow_speed
+invalid sim msg showing on router,device_sim
+All lights on the router stay orange after the factory reset,device_sim
+My router is under warranty and I want it exchanged,device_sim
+Two invoices were sent for October,billing_recharge
+The test app shows 1.2 Mbps download right now,slow_speed
+The internet is very slow in the evenings,slow_speed
+I forgot the admin password of my router,device_sim
+Device shows a SIM error message after the update,device_sim
+Throughput is far below the plan I bought,slow_speed
+Web pages half load and then hang for a while,slow_speed
+I paid the bill but still there is no connection at home,no_connection
+Speed test shows a quarter of what was promised,slow_speed
+There has been no internet in our house for two days,no_connection
+The battery of the portable unit swells when charging,device_sim
+The connection dropped last night and never came back,no_connection
+We are without service for the third time this month,no_connection
+My deposit has not been returned after I closed the account,billing_recharge
+"The unit is dead after the lightning strike, no power light",device_sim
+I have been disconnected since Monday and nobody has come,no_connection
+"too slow, cant even watch youtube",slow_speed
+Website images appear line by line like the old days,slow_speed
+Ants got inside the router and now it is faulty,device_sim
+"spd is very low since tuesday, pls check",slow_speed
+Connection lost for more than twelve hours now,no_connection
+internet not working at all since yesterday pls fix,no_connection
+My video calls freeze every few minutes,slow_speed
+Auto renewal took money after I cancelled it,billing_recharge
+Our connection has been cut off without any notice,no_connection
+"router keeps rebooting, i think it is faulty",device_sim
+Since the new tower work started we have no service,no_connection
+Uploading a small file takes half an hour,slow_speed
+Even emails with photos take forever to send,slow_speed
+I entered the voucher at the shop and got no data,billing_recharge
+My home internet has been completely dead since this morning,no_connection
+At weekends the internet slows to almost a standstill,slow_speed
+Signal disappeared after midnight and has been missing since,no_connection
+Please confirm how much I owe this month,billing_recharge
+"Latency is terrible, the voice on calls comes late",slow_speed
+The loyalty points were not credited after my recharge,billing_recharge
+"No signal at all on the router, every light is red",no_connection
+The scratch card number says already used,billing_recharge
+We get good speed at 3 am and terrible speed at 8 pm,slow_speed
+The serial number on the box does not match the router,device_sim
+The extra data pack I bought is not visible in the app,billing_recharge
+I lost my SIM and need a new one with the same number,device_sim
+My router does not support the 5 GHz band,device_sim
+The router does not turn on even with a new plug,device_sim
+No internet since the maintenance message you sent,no_connection
+How do I change the wifi password on the new router,device_sim
+Please tell me how to enter the APN settings,device_sim
+Please refund the extra amount taken from my account,billing_recharge
+The router shows connected to wifi but there is no internet behind it,no_connection
+slow speed slow speed every single day,slow_speed
+Performance gets bad whenever it is raining but it does not disconnect,slow_speed
+The internet crawls after I pass half of my quota,slow_speed
+"Is there a breakdown in our town, the internet has been off all day",no_connection
+"The router is five years old, can I get a new model",device_sim
+I am getting a no internet access warning on every device,no_connection
+Online games lag badly because of high ping,slow_speed
+The network vanished this afternoon in the entire building,no_connection
+The adapter pin is bent and will not fit the socket,device_sim
+The bill this month is higher than my package price,billing_recharge
+I need a copy of the last three bills for my office,billing_recharge
+I get reminders to pay a bill that is already paid,billing_recharge
+The USB port on the device stopped working,device_sim
+no signal no internet nothing works,no_connection
+How can I connect an external antenna to this model,device_sim
+I notice a big delay between clicking and the page opening,slow_speed
+Please explain the tax on my latest bill,billing_recharge
+"Only one phone can join the wifi, the others are rejected",device_sim
+I want to know the validity of my prepaid plan,billing_recharge
+The link goes down every time it rains and stays down,no_connection
+We lost the connection during the storm and it is still down,no_connection
+The device gives a hardware fault code,device_sim
+My printer cannot find the router any more,device_sim
+The LAN port does not work so my desktop cannot connect,device_sim
+"The tower near us seems to be down, no bars on the router",no_connection
+"The internet is down, I reset the router twice with no luck",no_connection
+We have been waiting since Friday for the service to be restored,no_connection
+I was charged twice for the same recharge,billing_recharge
+"Nothing loads on any device, we are fully offline",no_connection
+"Speed goes up and down all day, never stable",slow_speed
+Speeds have fallen since last week in our street,slow_speed
+Streaming stops to load every ten seconds,slow_speed
+The bill was sent to the wrong address and now I have a penalty,billing_recharge
+Can you improve the speed in our area at peak time,slow_speed
+Money was taken but there is no active package on my account,billing_recharge
+My SIM card is not detected by the device,device_sim
+My reload was deducted but the data was not added,billing_recharge
+The connection works but it is painfully sluggish,slow_speed
+The wifi turns off when I plug in the network cable,device_sim
+Can I use a mesh system with your router,device_sim
+My company name is wrong on the invoice,billing_recharge
+The student offer price was not applied to my account,billing_recharge
+The advertised speed is 25 but I never see more than 4,slow_speed
+Credit from the cancelled order has not been applied,billing_recharge
+Your shop charged me more than the voucher value,billing_recharge
+My device keeps asking for a PIN,device_sim
+There is absolutely no internet access on the phone or the laptop,no_connection
+Service went down at 6 am and I have an online exam today,no_connection
+The refund you approved last month has not reached my bank,billing_recharge
+"My data finished in two days, I did not use that much",billing_recharge
+The cable between the outdoor unit and the router is damaged,device_sim
+I was overcharged after changing my plan in the middle of the month,billing_recharge
+Red light blinking on the box and no web pages open,no_connection
+The reset button is jammed,device_sim
+My bonus data from the promotion has not arrived,billing_recharge
+The new device arrived without a power cable,device_sim
+The clip holding the SIM tray snapped,device_sim
+Your agent said the first month was free but I was billed,billing_recharge
+Browsing has become slower each week this month,slow_speed
+Response is delayed when I use remote desktop,slow_speed
+The performance is poor when two people use it together,slow_speed
+Why was I billed for a package I never activated,billing_recharge
+i did reload yesterday but balance not updated,billing_recharge
+I was charged a reconnection fee by mistake,billing_recharge
+The technician left the external unit without fixing the bracket,device_sim
+"conection is gone from last nite, no lights for signal",no_connection
+I am paying for a fast package but only get 2 Mbps,slow_speed
+"Please send the PUK code, my SIM is locked",device_sim
+Pages take ages to open after 7 pm,slow_speed
+Why is the speed so low when I have four signal bars,slow_speed
+The network is congested in the evenings and everything lags,slow_speed
+My CCTV footage uploads too slowly to be useful,slow_speed
+The outdoor antenna came loose from the wall mount,device_sim
+"It is usable for chat only, anything heavier is too slow",slow_speed
+It takes several minutes to load one news page,slow_speed
+Speed is ok near the window and very bad in other rooms,slow_speed
+How do I get a receipt for my last payment,billing_recharge
+The wifi name is not visible on my laptop but the router is on,device_sim
+The payment went through at the bank but you say it is unpaid,billing_recharge
+We get disconnected and then have no service until the next day,no_connection
+Usage report shows 40 GB on a day we were not home,billing_recharge
+The SIM registration failed at your shop,device_sim
+The replacement SIM you posted does not fit the tray,device_sim
+The line is dead and my shop card machine cannot work,no_connection
+My account shows an outstanding amount that I settled last week,billing_recharge
+I want to block a device from using my wifi,device_sim
+Cloud backup would take three days at this rate,slow_speed
+"I cannot reach any site, not even your own page",no_connection
+Payment by bank transfer is not showing on my account,billing_recharge
+"I bought a second hand router, can I use your SIM in it",device_sim
+I paid for the larger plan but received the smaller quota,billing_recharge
+Internet keeps cutting out completely for hours every evening,no_connection
+"Smart TV, phone and computer all say not connected to the internet",no_connection
+I bought weekend data and it was used on Friday,billing_recharge
+The late payment fee is unfair because I paid on time,billing_recharge
+Zoom says my bandwidth is low and turns off my camera,slow_speed
+My unlimited night data is being counted against the main quota,billing_recharge
+The router searches for a network the whole day and never connects,no_connection
+I was promised a discount and it is not on the bill,billing_recharge
+"Can someone check the outage in our village, we have nothing since noon",no_connection
+The SIM was swapped but the old one is still active,device_sim
+My upload speed is almost nothing during office hours,slow_speed
+It was fine on Sunday but now I get no connection whatsoever,no_connection
+Can you move my leftover data to next month,billing_recharge
+The signal light stays off and nothing opens,no_connection
+"Nothing has worked since the lightning last night, no connection at all",no_connection
+I cannot log in to the router app after changing my phone,device_sim
+Is an eSIM available for the home router,device_sim
+I need to transfer my SIM to a new owner,device_sim
+The app shows a different balance from the text message,billing_recharge
+The device was delivered with a cracked cover,device_sim
+The guest wifi option is missing from the settings menu,device_sim
+double deduction on my reload pls return money,billing_recharge
+The price on the website is lower than what I was charged,billing_recharge
+I am not getting any network at the new house,no_connection
+My children cannot attend online classes because the service is down,no_connection
+You deducted 500 rupees for a service I do not know,billing_recharge
+The setup page at the default address does not open,device_sim
+"Everything is offline, even WhatsApp messages do not go",no_connection
+Everything loads eventually but it takes far too long,slow_speed
+Recharge failed on the app but my card was charged,billing_recharge
+Broadband stopped working suddenly and has not returned,no_connection
+Videos keep buffering even at low quality,slow_speed
+Our office has had zero connectivity since 9 o'clock,no_connection
+The ping jumps to 400 in the evening,slow_speed
+I ran five speed tests and all were under 3 Mbps,slow_speed
+I moved the router near the window and it still shows no signal,no_connection
+"Cannot connect to anything, the network name shows but there is no internet",no_connection
+"Outage since dawn, please tell me when service will resume",no_connection
+The monthly rental increased without telling me,billing_recharge
+"No network after the power cut, tried restarting many times",no_connection
+Please stop the add-on that takes 99 rupees every week,billing_recharge
+Live cricket keeps pausing to buffer,slow_speed
+"Not able to browse at all, every page says you are offline",no_connection
+Data expired before the date printed on the voucher,billing_recharge
+The router overheats and switches itself off,device_sim
+Router is on but it cannot find any network,no_connection
+"Total outage in our area again, when will it be restored",no_connection
+"I cannot afford this price, is there a smaller plan",billing_recharge
+Music streaming stutters although the signal looks full,slow_speed
+Lost internet in the middle of a meeting and it never recovered,no_connection
+"Slow net again today, only messages go through",slow_speed

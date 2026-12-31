@@ -1,0 +1,72 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Bedrock guardrail for the complaint triage prototype
+Resources:
+  WorkshopBedrockGuardrail:
+    Type: AWS::Bedrock::Guardrail
+    Properties:
+      Name: !Sub "${AWS::StackName}-guardrail"
+      Description: Workshop guardrail for harmful content and PII blocking.
+      BlockedInputMessaging: Request blocked by workshop guardrail due to policy checks.
+      BlockedOutputsMessaging: Response blocked by workshop guardrail due to policy checks.
+
+      ContentPolicyConfig:
+        FiltersConfig:
+          - Type: HATE
+            InputStrength: MEDIUM
+            OutputStrength: MEDIUM
+          - Type: INSULTS
+            InputStrength: MEDIUM
+            OutputStrength: MEDIUM
+          - Type: VIOLENCE
+            InputStrength: HIGH
+            OutputStrength: HIGH
+          - Type: MISCONDUCT
+            InputStrength: MEDIUM
+            OutputStrength: MEDIUM
+
+      SensitiveInformationPolicyConfig:
+        PiiEntitiesConfig:
+          - Type: NAME
+            Action: BLOCK
+            InputEnabled: true
+            InputAction: BLOCK
+            OutputEnabled: true
+            OutputAction: BLOCK
+
+          - Type: EMAIL
+            Action: BLOCK
+            InputEnabled: true
+            InputAction: BLOCK
+            OutputEnabled: true
+            OutputAction: BLOCK
+
+          - Type: PHONE
+            Action: BLOCK
+            InputEnabled: true
+            InputAction: BLOCK
+            OutputEnabled: true
+            OutputAction: BLOCK
+
+          - Type: ADDRESS
+            Action: BLOCK
+            InputEnabled: true
+            InputAction: BLOCK
+            OutputEnabled: true
+            OutputAction: BLOCK
+        RegexesConfig:
+          - Name: sri-lanka-nic
+            Description: Sri Lankan national identity card number
+            Pattern: '\b([0-9]{12}|[0-9]{9}[VvXx])\b'
+            Action: BLOCK
+
+  WorkshopBedrockGuardrailVersion:
+    Type: AWS::Bedrock::GuardrailVersion
+    Properties:
+      Description: Guardrail policy revision 1
+      GuardrailIdentifier: !GetAtt WorkshopBedrockGuardrail.GuardrailId
+
+Outputs:
+  GuardrailId:
+    Value: !GetAtt WorkshopBedrockGuardrail.GuardrailId
+  GuardrailVersion:
+    Value: !GetAtt WorkshopBedrockGuardrailVersion.Version

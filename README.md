@@ -1,72 +1,100 @@
-# SageMaker AI Signal → Insight → Action Workshop
+# Broadband complaint triage prototype
 
-Train a complaint classifier on synthetic data, then take one candidate through evaluation, approval, and deployment on SageMaker AI. Compare the deployed classifier with the [Bedrock foundation model workshop](https://github.com/rav94/ai-signal-insight-action-workshop).
+A contact-centre agent submits a complaint. Personal data is redacted locally, a classifier on Amazon SageMaker AI selects the queue, and a foundation model on Amazon Bedrock drafts a handover note for the agent to review. If either service fails, the complaint goes to manual review.
 
-| Path | What you see |
-|---|---|
-| **Local practice** | Train the model, package it, serve it over HTTP, and route one prediction. |
-| **AWS release** | Launch a SageMaker Pipeline, inspect it in Studio, approve the passing package in Model Registry, and deploy it through GitHub Actions. |
+All complaints, names and numbers in this repository are synthetic.
 
-## Run the local lab
+## Architecture
 
-From the repo root, use Python 3.13 with `uv`:
-
-```bash
-uv venv --python 3.13
-source .venv/bin/activate
-uv pip install -r requirements.txt
-bash scripts/package-model.sh phase1-local-v1
-python src/serve.py serve --bind 127.0.0.1 --model-dir artifacts
+```mermaid
+flowchart LR
+  subgraph Build[SageMaker Pipeline]
+    D[Synthetic CSV in S3] --> T[Train] --> E[Evaluate] --> G{Recall and F1 gate}
+    G -- fail --> X[Stop, not registered]
+  end
+  G -- pass --> R[Model Registry, pending]
+  R --> A[Human approval] --> C[GitHub Actions via OIDC]
+  C --> P[SageMaker endpoint]
+  U[Agent, IAM signed] --> L[Redact locally] --> P
+  P --> B[Bedrock with guardrail] --> V{Validate output}
+  V -- valid --> O[Draft note for agent]
+  V -- invalid --> M[Manual review]
+  P -. failure .-> M
+  B -. failure or blocked .-> M
 ```
 
-In a second terminal at the repo root:
+## Prerequisites
+
+AWS CLI v2, Docker with Buildx, Python 3.13, `uv`, and an AWS account with SageMaker quota and Bedrock access.
+
+## Local tests (no AWS needed)
 
 ```bash
-source .venv/bin/activate
-curl --fail-with-body -sS -H 'Content-Type: application/json' \
-  --data-binary @events/complaint.json http://127.0.0.1:8080/invocations \
-  -o artifacts/insight.json &&
-  cat artifacts/insight.json &&
-  python src/action.py artifacts/insight.json --minimum-score 0.35
+uv venv --python 3.13 && source .venv/bin/activate
+uv pip install -r requirements.txt boto3
+python tests/test_all.py
+
+# A model that should pass
+bash scripts/package-model.sh local-v1
+python src/evaluate.py --model artifacts/model.tar.gz --data data/complaints.csv --report artifacts/evaluation.json
+python src/gate.py artifacts/evaluation.json gate.json
+
+# A model that must be rejected
+mkdir -p artifacts/bad
+python tests/make_bad_data.py data/complaints.csv artifacts/bad/data.csv
+WORKSHOP_DATA_PATH=artifacts/bad/data.csv WORKSHOP_MODEL_DIR=artifacts/bad bash scripts/package-model.sh bad-v1
+python src/evaluate.py --model artifacts/bad/model.tar.gz --data data/complaints.csv --report artifacts/bad/evaluation.json
+python src/gate.py artifacts/bad/evaluation.json gate.json; echo "exit code $?"
 ```
 
-The [training script](src/train.py) fits TF-IDF and logistic regression together using 48 of the 64 labeled complaints. TF-IDF turns words and two-word phrases into numerical features. The classifier learns how those features relate to the four categories. The remaining 16 examples are held out for evaluation. The same fitted pair goes into the local archive and the SageMaker training artifact.
-
-The complaint is the **signal**. The predicted category, score, and version are the **insight**. The routing CLI applies a threshold to simulate the **action**. Try the same result with `--minimum-score 0.60` to see when a complaint goes to review.
-
-## Run the AWS release
-
-SageMaker builds and evaluates the candidate. Model Registry records approval, and a separate GitHub Actions workflow deploys the exact approved package. [Why separate build and deployment?](docs/mlops.md#why-separate-model-building-and-deployment)
-
-### Deploy the baseline
-
-Complete the [teaching account preflight](docs/deployment-demo-playbook.md#preflight), then from the repo root run:
+## Deploy
 
 ```bash
-bash scripts/deploy.sh phase1-pipeline-v1
+export AWS_PROFILE=your-profile AWS_REGION=us-east-1
+export WORKSHOP_ACCOUNT_ID=your-account-id WORKSHOP_STACK=fwa-complaint-triage
+export WORKSHOP_TRAINING_INSTANCE_TYPE=ml.t3.medium
+bash scripts/deploy.sh fwa-v1
 ```
 
-1. Open the workshop's **Studio** domain and inspect the **Pipeline** run. [AWS walkthrough](docs/deployment-demo-playbook.md#inspect-the-run-in-studio)
-2. For the first run, [run the GitHub IAM setup and set repository variables](docs/model-registry-ci-cd.md#github-actions-setup).
-3. Review the evaluation and approve the exact version in **Model Registry**. In **GitHub Actions → Deploy approved SageMaker release → Run workflow**, select `main`, enter that package ARN, and leave **`rollback_demo` unchecked**. [Approval and deployment](docs/model-registry-ci-cd.md)
-4. Confirm the endpoint is `InService` and record the baseline `modelVersion`. [Inference walkthrough](docs/participant-guide.md)
-
-### Screen a complaint before inference
-
-With the baseline endpoint running, use the published guardrail from the separate Bedrock workshop to check a complaint before invoking SageMaker. [Content screening lab](docs/guardrails.md)
-
-### Demonstrate blue/green rollback
-
-Build a second candidate with a fresh release label:
+1. Review the evaluation report and approve the version in the SageMaker Model Registry.
+2. Set up GitHub access and repository variables, as described in `docs/model-registry-ci-cd.md`.
+3. Run the workflow **Deploy approved SageMaker release** with the approved package ARN.
+4. Deploy the guardrail:
 
 ```bash
-bash scripts/deploy.sh phase1-rollout-v2
+aws cloudformation deploy --template-file guardrail.yaml --stack-name "$WORKSHOP_STACK-guardrail"
+aws cloudformation describe-stacks --stack-name "$WORKSHOP_STACK-guardrail" --query 'Stacks[0].Outputs' --output table
 ```
 
-Approve the second package in Model Registry. Run **Deploy approved SageMaker release** again with the new ARN and **`rollback_demo` checked**. SageMaker shifts all traffic to the candidate while retaining the baseline fleet. The workflow sends probes to generate latency metrics and checks that the candidate alarm fired and the endpoint returned to the baseline `modelVersion`. [Rollout steps and expected logs](docs/deployment-demo-playbook.md#demonstrate-bluegreen-rollback)
+## Run the triage
 
-[Architecture](docs/architecture/README.md) · [Instructor guide](docs/instructor-guide.md) · [Troubleshooting](docs/troubleshooting.md) · [Cost and cleanup](docs/costing.md)
+```bash
+export AWS_DEFAULT_REGION="$AWS_REGION" ENDPOINT_NAME="$WORKSHOP_STACK"
+export BEDROCK_MODEL_ID=global.anthropic.claude-haiku-4-5-20251001-v1:0
+export BEDROCK_GUARDRAIL_ID=from-stack-output BEDROCK_GUARDRAIL_VERSION=from-stack-output
+python src/app.py events/complaint.json
+```
 
-## License
+The output holds the queue, the prediction with its `modelVersion`, the types of data redacted, and either a validated note or a `manual_review` reason.
 
-This workshop is available under the [MIT License](LICENSE).
+## Evidence
+
+See `evidence/README.md`. Video: ADD LINK. Decision note: ADD LINK.
+
+## Reused code and own contributions
+
+| Files | Source | Change |
+| --- | --- | --- |
+| `Dockerfile`, `scripts/deploy*.sh`, `src/serve.py`, `src/dataset.py`, `deploy-approved.yml`, remaining CloudFormation templates | [SageMaker workshop repository](https://github.com/rav94/sagemaker-ai-signal-to-action-workshop) (MIT) | None |
+| `src/train.py`, `src/evaluate.py`, `src/action.py`, `scripts/pipeline-definition.py`, `scripts/smoke-containers.sh`, `ci.yml` | Same repository | New labels, two release criteria, regularisation setting, training as a processing job and unit-test step |
+| `guardrail.yaml` | [Bedrock workshop repository](https://github.com/rav94/ai-signal-insight-action-workshop) | Extracted to its own stack, NIC pattern added |
+| `src/app.py`, `src/safe_fm.py`, `src/gate.py`, `gate.json`, `tests/`, `prompt.txt`, `data/`, `events/` | Added for this project | DECLARE AI ASSISTANCE HERE, as module policy requires |
+
+## Clean-up
+
+```bash
+aws cloudformation delete-stack --stack-name "$WORKSHOP_STACK"
+aws cloudformation delete-stack --stack-name "$WORKSHOP_STACK-guardrail"
+```
+
+Then follow `docs/costing.md` for the Studio, pipeline, registry, GitHub IAM and asset stacks.

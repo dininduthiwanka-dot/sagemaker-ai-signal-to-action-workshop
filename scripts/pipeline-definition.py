@@ -2,6 +2,9 @@
 
 import json
 import sys
+from pathlib import Path
+
+limits = json.loads((Path(__file__).resolve().parents[1] / "gate.json").read_text())
 
 
 (
@@ -9,7 +12,20 @@ import sys
     package_group, version, training_type, evaluation_type, serving_type,
 ) = sys.argv[1:]
 
-model_uri = {"Get": "Steps.TrainModel.ModelArtifacts.S3ModelArtifacts"}
+# New accounts can have no training job quota, so the model is trained in a
+# processing job, which writes model.tar.gz to a folder for this execution.
+model_prefix = {
+    "Std:Join": {
+        "On": "/",
+        "Values": [f"s3://{bucket}/training-output", {"Get": "Execution.PipelineExecutionId"}],
+    }
+}
+model_uri = {
+    "Std:Join": {
+        "On": "/",
+        "Values": [*model_prefix["Std:Join"]["Values"], "model.tar.gz"],
+    }
+}
 report_prefix = {
     "Std:Join": {
         "On": "/",
@@ -22,32 +38,6 @@ report_uri = {
         "Values": [*report_prefix["Std:Join"]["Values"], "evaluation.json"],
     }
 }
-
-training = {
-    "Name": "TrainModel",
-    "Type": "Training",
-    "Arguments": {
-        "RoleArn": job_role,
-        "AlgorithmSpecification": {"TrainingImage": training_image, "TrainingInputMode": "File"},
-        "InputDataConfig": [{
-            "ChannelName": "train",
-            "DataSource": {"S3DataSource": {
-                "S3DataType": "S3Prefix",
-                "S3Uri": dataset_uri,
-                "S3DataDistributionType": "FullyReplicated",
-            }},
-        }],
-        "OutputDataConfig": {"S3OutputPath": f"s3://{bucket}/training-output"},
-        "ResourceConfig": {"InstanceType": training_type, "InstanceCount": 1, "VolumeSizeInGB": 10},
-        "StoppingCondition": {"MaxRuntimeInSeconds": 900},
-        "Environment": {
-            "WORKSHOP_MODEL_VERSION": version,
-            "WORKSHOP_EVALUATE_SEPARATELY": "true",
-        },
-        "EnableNetworkIsolation": True,
-    },
-}
-
 
 def processing_input(name, uri):
     return {
@@ -62,9 +52,47 @@ def processing_input(name, uri):
     }
 
 
+TRAIN_COMMAND = (
+    "set -e; mkdir -p /tmp/model /opt/ml/processing/model; "
+    "python /opt/program/train.py; "
+    "tar -czf /opt/ml/processing/model/model.tar.gz -C /tmp/model "
+    "complaint_classifier.joblib model-version.txt"
+)
+training = {
+    "Name": "TrainModel",
+    "Type": "Processing",
+    "Arguments": {
+        "RoleArn": job_role,
+        "AppSpecification": {
+            "ImageUri": training_image,
+            "ContainerEntrypoint": ["bash", "-c", TRAIN_COMMAND],
+        },
+        "Environment": {
+            "WORKSHOP_DATA_PATH": "/opt/ml/processing/data/complaints.csv",
+            "WORKSHOP_MODEL_DIR": "/tmp/model",
+            "WORKSHOP_MODEL_VERSION": version,
+            "WORKSHOP_EVALUATE_SEPARATELY": "true",
+        },
+        "ProcessingInputs": [processing_input("data", dataset_uri)],
+        "ProcessingResources": {
+            "ClusterConfig": {"InstanceCount": 1, "InstanceType": training_type, "VolumeSizeInGB": 10}
+        },
+        "ProcessingOutputConfig": {"Outputs": [{
+            "OutputName": "model",
+            "S3Output": {
+                "S3Uri": model_prefix,
+                "LocalPath": "/opt/ml/processing/model",
+                "S3UploadMode": "EndOfJob",
+            },
+        }]},
+        "NetworkConfig": {"EnableNetworkIsolation": True},
+        "StoppingCondition": {"MaxRuntimeInSeconds": 900},
+    },
+}
 evaluation = {
     "Name": "EvaluateModel",
     "Type": "Processing",
+    "DependsOn": ["TrainModel"],
     "PropertyFiles": [{
         "PropertyFileName": "EvaluationReport",
         "OutputName": "evaluation",
@@ -117,34 +145,43 @@ register = {
         }},
     },
 }
+def at_least(metric, parameter):
+    return {
+        "Type": "GreaterThanOrEqualTo",
+        "LeftValue": {"Std:JsonGet": {
+            "PropertyFile": {"Get": "Steps.EvaluateModel.PropertyFiles.EvaluationReport"},
+            "Path": f"multiclass_classification_metrics.{metric}.value",
+        }},
+        "RightValue": {"Get": f"Parameters.{parameter}"},
+    }
+
+
 gate = {
-    "Name": "CheckBillingRecall",
+    "Name": "CheckReleaseCriteria",
     "Type": "Condition",
     "Arguments": {
-        "Conditions": [{
-            "Type": "GreaterThanOrEqualTo",
-            "LeftValue": {"Std:JsonGet": {
-                "PropertyFile": {"Get": "Steps.EvaluateModel.PropertyFiles.EvaluationReport"},
-                "Path": "multiclass_classification_metrics.billing_recall.value",
-            }},
-            "RightValue": {"Get": "Parameters.MinimumBillingRecall"},
-        }],
+        "Conditions": [
+            at_least("critical_recall", "MinimumCriticalRecall"),
+            at_least("macro_f1", "MinimumMacroF1"),
+        ],
         "IfSteps": [register],
         "ElseSteps": [{
             "Name": "RejectBelowThreshold",
             "Type": "Fail",
-            "Arguments": {"ErrorMessage": "Billing recall is below the configured quality gate."},
+            "Arguments": {"ErrorMessage": "Critical recall or macro F1 is below the configured quality gate."},
         }],
     },
 }
 
 print(json.dumps({
     "Version": "2020-12-01",
-    "Parameters": [{
-        "Name": "MinimumBillingRecall",
-        "Type": "Float",
-        "DefaultValue": 0.50,
-        "Description": "Sandbox minimum recall for the billing label.",
-    }],
+    "Parameters": [
+        {"Name": "MinimumCriticalRecall", "Type": "Float",
+         "DefaultValue": limits["min_critical_recall"],
+         "Description": "Minimum recall for the no_connection label."},
+        {"Name": "MinimumMacroF1", "Type": "Float",
+         "DefaultValue": limits["min_macro_f1"],
+         "Description": "Minimum macro F1 across all labels."},
+    ],
     "Steps": [training, evaluation, gate],
 }, indent=2))

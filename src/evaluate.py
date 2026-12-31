@@ -10,6 +10,8 @@ from sklearn.metrics import accuracy_score, classification_report
 
 from dataset import split_complaints
 
+CRITICAL_CLASS = "no_connection"
+
 
 def archive_member(archive, name):
     for member in archive.getmembers():
@@ -37,10 +39,11 @@ def main():
     result = {
         "modelVersion": version,
         "test_count": len(labels),
-        "billing_test_count": int(report["billing"]["support"]),
+        "critical_test_count": int(report[CRITICAL_CLASS]["support"]),
         "multiclass_classification_metrics": {
             "accuracy": {"value": accuracy_score(labels, predictions)},
-            "billing_recall": {"value": report["billing"]["recall"]},
+            "critical_recall": {"value": report[CRITICAL_CLASS]["recall"]},
+            "macro_f1": {"value": report["macro avg"]["f1-score"]},
         },
     }
     args.report.parent.mkdir(parents=True, exist_ok=True)

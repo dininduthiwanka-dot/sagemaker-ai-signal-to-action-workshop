@@ -1,0 +1,2 @@
+REJECTED, not registered: critical_recall=0.00 is below 0.80; macro_f1=0.02 is below 0.75
+exit code 1

@@ -14,7 +14,7 @@ X_train, X_test, y_train, y_test = split_complaints(data_path)
 
 model = Pipeline([
     ("tfidf", TfidfVectorizer(ngram_range=(1, 2))),
-    ("classifier", LogisticRegression(max_iter=1000, random_state=42)),
+    ("classifier", LogisticRegression(C=10, max_iter=1000, random_state=42)),
 ])
 model.fit(X_train, y_train)
 if os.environ.get("WORKSHOP_EVALUATE_SEPARATELY") != "true":

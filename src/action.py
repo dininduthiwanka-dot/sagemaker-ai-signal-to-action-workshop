@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 
-CATEGORIES = {"billing", "delivery", "service", "technical"}
+CATEGORIES = {"no_connection", "slow_speed", "billing_recharge", "device_sim"}
 
 
 def decide(insight, minimum_score):
@@ -34,7 +34,7 @@ def decide(insight, minimum_score):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("insight", type=Path)
-    parser.add_argument("--minimum-score", type=float, default=0.40)
+    parser.add_argument("--minimum-score", type=float, default=0.50)
     args = parser.parse_args()
     try:
         result = decide(json.loads(args.insight.read_text()), args.minimum_score)

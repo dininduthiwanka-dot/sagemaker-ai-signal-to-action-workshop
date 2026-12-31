@@ -74,12 +74,12 @@ insight = json.loads((outputs / "insight.json").read_text())
 error = json.loads((outputs / "rejected.json").read_text())
 assert health == {"status": "ok"}, health
 assert insight["modelVersion"] == "ci-smoke", insight
-assert insight["category"] in {"billing", "delivery", "service", "technical"}, insight
+assert insight["category"] in {"no_connection", "slow_speed", "billing_recharge", "device_sim"}, insight
 assert type(insight["score"]) in (int, float) and 0 <= insight["score"] <= 1, insight
 assert error.get("error"), error
 report = json.loads((outputs / "evaluation" / "evaluation.json").read_text())
 metrics = report["multiclass_classification_metrics"]
-assert report["modelVersion"] == "ci-smoke" and report["billing_test_count"] > 0, report
-assert all(0 <= metrics[key]["value"] <= 1 for key in ("accuracy", "billing_recall")), metrics
+assert report["modelVersion"] == "ci-smoke" and report["critical_test_count"] > 0, report
+assert all(0 <= metrics[key]["value"] <= 1 for key in ("accuracy", "critical_recall", "macro_f1")), metrics
 print("Container contract passed: health, versioned inference, and HTTP 400 for malformed input.")
 PY

@@ -23,5 +23,7 @@ jobs:
           for script in scripts/*.sh; do
             bash -n "$script"
           done
+      - name: Test gate, redaction, validation and fallback
+        run: python3 tests/test_all.py
       - name: Test training, evaluation, and serving containers
         run: bash scripts/smoke-containers.sh
