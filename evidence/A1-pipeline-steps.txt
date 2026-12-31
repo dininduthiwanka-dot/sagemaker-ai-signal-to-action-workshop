@@ -1,0 +1,8 @@
+---------------------------------------
+|     ListPipelineExecutionSteps      |
++-----------------------+-------------+
+|  RegisterCandidate    |  Succeeded  |
+|  CheckReleaseCriteria |  Succeeded  |
+|  EvaluateModel        |  Succeeded  |
+|  TrainModel           |  Succeeded  |
++-----------------------+-------------+

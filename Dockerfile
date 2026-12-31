@@ -15,3 +15,11 @@ COPY src/serve.py .
 EXPOSE 8080
 ENTRYPOINT ["python", "serve.py"]
 CMD ["serve"]
+
+# Runs the pipeline's train and evaluate steps on AWS Lambda.
+FROM public.ecr.aws/lambda/python:3.13 AS pipeline-lambda
+COPY requirements.txt .
+RUN python -m pip install --no-cache-dir -r requirements.txt
+ENV OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+COPY src/train.py src/dataset.py src/evaluate.py src/pipeline_lambda.py ./
+CMD ["pipeline_lambda.handler"]

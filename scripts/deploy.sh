@@ -64,7 +64,7 @@ publish_image() {
   fi
   printf '%s@%s\n' "$repository_uri" "$digest"
 }
-training_image=$(publish_image training "train-$version")
+lambda_image=$(publish_image pipeline-lambda "lambda-$version")
 serving_image=$(publish_image serving "serve-$version")
 
 # Publish the immutable inputs and install the native SageMaker graph.
@@ -72,10 +72,9 @@ definition=$(mktemp "${TMPDIR:-/tmp}/workshop-pipeline.XXXXXX")
 trap 'rm -f -- "$definition"' EXIT
 data_digest=$(shasum -a 256 data/complaints.csv | cut -d ' ' -f 1)
 data_uri="s3://$bucket/training-data/$data_digest/complaints.csv"
-python3 scripts/pipeline-definition.py "$bucket" "$data_uri" "$training_image" \
-  "$serving_image" "$job_role" "$registry_stack" "$version" \
-  "${WORKSHOP_TRAINING_INSTANCE_TYPE:-ml.t3.large}" \
-  "${WORKSHOP_EVALUATION_INSTANCE_TYPE:-ml.t3.medium}" \
+function_arn="arn:aws:lambda:$AWS_REGION:$account:function:$stack-pipeline-steps"
+python3 scripts/pipeline-definition.py "$bucket" "$data_uri" "$serving_image" \
+  "$registry_stack" "$version" "$function_arn" \
   "${WORKSHOP_INSTANCE_TYPE:-ml.t2.medium}" > "$definition"
 definition_digest=$(shasum -a 256 "$definition" | cut -d ' ' -f 1)
 definition_key="pipelines/$version/$definition_digest.json"
@@ -86,7 +85,8 @@ aws cloudformation deploy --template-file registry.yaml --stack-name "$registry_
 aws cloudformation deploy --template-file pipeline.yaml --stack-name "$pipeline_stack" \
   --capabilities CAPABILITY_IAM --no-fail-on-empty-changeset \
   --parameter-overrides "ArtifactBucket=$bucket" "DefinitionKey=$definition_key" \
-  "JobRoleArn=$job_role" "PackageGroup=$registry_stack" "ImageRepositoryName=$repository_name"
+  "JobRoleArn=$job_role" "PackageGroup=$registry_stack" "ImageRepositoryName=$repository_name" \
+  "FunctionName=$stack-pipeline-steps" "LambdaImageUri=$lambda_image"
 
 printf 'Studio domain: %s\nStudio profile: workshop-instructor\nPipeline: %s\n' \
   "$studio_stack" "$pipeline_stack"

@@ -1,4 +1,4 @@
-"""Triage one complaint: redact, classify on SageMaker, draft a note on Bedrock."""
+"""Triage one complaint: redact, classify on SageMaker, draft a note with a foundation model."""
 import json
 import os
 import sys
@@ -20,7 +20,7 @@ def classify(runtime, endpoint, safe_text):
     return result
 
 
-def triage(message, runtime, bedrock, config):
+def triage(message, runtime, model, config):
     safe_text, found = redact(message)
     try:
         prediction = classify(runtime, config["endpoint"], safe_text)
@@ -31,7 +31,7 @@ def triage(message, runtime, bedrock, config):
         "queue": prediction["category"] if confident else "review",
         "prediction": prediction,
         "redacted": found,
-        **handover_note(bedrock, config, safe_text, prediction["category"]),
+        **handover_note(model, config, safe_text, prediction["category"]),
     }
 
 
@@ -42,11 +42,17 @@ if __name__ == "__main__":
     limits = Config(connect_timeout=3, read_timeout=15, retries={"total_max_attempts": 2})
     config = {
         "endpoint": os.environ["ENDPOINT_NAME"],
-        "model_id": os.environ["BEDROCK_MODEL_ID"],
-        "guardrail_id": os.environ["BEDROCK_GUARDRAIL_ID"],
-        "guardrail_version": os.environ["BEDROCK_GUARDRAIL_VERSION"],
         "system_prompt": Path("prompt.txt").read_text(encoding="utf-8"),
     }
+    if os.environ.get("FM_PROVIDER", "bedrock") == "gemini":
+        from gemini_client import GeminiClient
+        model = GeminiClient()
+        config["model_id"] = os.environ.get("GEMINI_MODEL_ID", "gemini-3.5-flash-lite")
+    else:
+        model = boto3.client("bedrock-runtime", config=limits)
+        config["model_id"] = os.environ["BEDROCK_MODEL_ID"]
+        config["guardrail_id"] = os.environ["BEDROCK_GUARDRAIL_ID"]
+        config["guardrail_version"] = os.environ["BEDROCK_GUARDRAIL_VERSION"]
     message = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["message"]
-    print(json.dumps(triage(message, boto3.client("sagemaker-runtime", config=limits),
-                            boto3.client("bedrock-runtime", config=limits), config), indent=2))
+    runtime = boto3.client("sagemaker-runtime", config=limits)
+    print(json.dumps(triage(message, runtime, model, config), indent=2))

@@ -5,3 +5,4 @@
 !src/train.py
 !src/dataset.py
 !src/evaluate.py
+!src/pipeline_lambda.py

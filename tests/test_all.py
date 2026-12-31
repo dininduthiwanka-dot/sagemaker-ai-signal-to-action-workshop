@@ -1,8 +1,9 @@
-import json, sys, unittest
+import io, json, sys, unittest, urllib.error
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from gate import check
+from gemini_client import GeminiClient
 from safe_fm import handover_note, redact, validate
 
 LIMITS = json.loads((ROOT / "gate.json").read_text())
@@ -71,6 +72,59 @@ class Tests(unittest.TestCase):
                        {"summary": ["x"]}, {"recommendedAction": []}):
             with self.assertRaises((ValueError, TypeError)):
                 validate(json.dumps({**GOOD, **change}))
+
+    def test_names_and_addresses_redacted(self):
+        text, found = redact("My name is Nimal Testperson and I live at 12 Example Lane, Sampletown. It is down")
+        self.assertEqual(text, "My name is [NAME] and I live at [ADDRESS]. It is down")
+        self.assertEqual(found, ["NAME", "ADDRESS"])
+
+    def test_threat_is_not_sent(self):
+        fake = Fake(json.dumps(GOOD))
+        self.assertEqual(self.run_fm(fake, "I will hurt him")["reason"], "unsafe_input_blocked")
+        self.assertEqual(fake.sent, [])
+
+    def gemini(self, reply):
+        self.calls = []
+
+        def opener(call, timeout):
+            self.calls.append(call)
+            return io.BytesIO(json.dumps(reply).encode())
+        return GeminiClient(api_key="test-key", opener=opener)
+
+    def test_gemini_success(self):
+        client = self.gemini({"candidates": [{"finishReason": "STOP", "content": {
+            "parts": [{"text": json.dumps(GOOD)}]}}]})
+        self.assertEqual(self.run_fm(client, "Call 0771234567")["status"], "ok")
+        self.assertNotIn(b"0771234567", self.calls[0].data)
+        self.assertNotIn("test-key", self.calls[0].full_url)
+
+    def test_gemini_safety_block(self):
+        for reply in ({"promptFeedback": {"blockReason": "SAFETY"}},
+                      {"candidates": [{"finishReason": "SAFETY"}]}):
+            self.assertEqual(self.run_fm(self.gemini(reply))["reason"], "guardrail_intervened")
+
+    def flaky(self, code, failures):
+        self.waits, state = [], {"left": failures}
+        good = {"candidates": [{"finishReason": "STOP", "content": {
+            "parts": [{"text": json.dumps(GOOD)}]}}]}
+
+        def opener(call, timeout):
+            if state["left"]:
+                state["left"] -= 1
+                raise urllib.error.HTTPError(call.full_url, code, "error", {}, None)
+            return io.BytesIO(json.dumps(good).encode())
+        return GeminiClient(api_key="test-key", opener=opener, sleep=self.waits.append)
+
+    def test_temporary_error_is_retried(self):
+        self.assertEqual(self.run_fm(self.flaky(503, 1))["status"], "ok")
+        self.assertEqual(self.waits, [3])
+
+    def test_lasting_error_goes_to_review(self):
+        for code, waits in ((429, [3, 10]), (403, [])):
+            result = self.run_fm(self.flaky(code, 9))
+            self.assertEqual((result["reason"], result["detail"], result["note"]),
+                             ("dependency_failure:HTTPError", code, None))
+            self.assertEqual(self.waits, waits)
 
 
 if __name__ == "__main__":
