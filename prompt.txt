@@ -9,3 +9,4 @@ Return only one valid JSON object, without markdown or extra keys, with these fi
 
 Do not promise refunds, compensation, guarantees or repair dates, and do not use those words.
 Do not include names, telephone numbers, addresses or identity numbers.
+If the category is unclear, do not guess the fault. State only what the customer said and what information is missing.

@@ -1,0 +1,56 @@
+== Gemini unavailable (wrong model name)
+{
+  "queue": "no_connection",
+  "prediction": {
+    "category": "no_connection",
+    "score": 0.9554966376568795,
+    "modelVersion": "fwa-v2"
+  },
+  "redacted": [],
+  "status": "manual_review",
+  "reason": "dependency_failure:HTTPError",
+  "detail": 404,
+  "note": null
+}
+== SageMaker unavailable (wrong endpoint name)
+{
+  "status": "manual_review",
+  "reason": "classifier_failure:ValidationError",
+  "detail": null,
+  "note": null,
+  "queue": "review"
+}
+== Unclear complaint (low confidence)
+{
+  "queue": "review",
+  "prediction": {
+    "category": "no_connection",
+    "score": 0.4382179724609097,
+    "modelVersion": "fwa-v2"
+  },
+  "redacted": [],
+  "status": "ok",
+  "reason": null,
+  "note": {
+    "summary": "Customer reported a total loss of connection and requested immediate assistance to resolve the issue.",
+    "recommendedAction": "remote_check",
+    "customerReply": "Hello, I am sorry to hear you are experiencing connection issues. I will run a diagnostic test on our system to check the status of your line and identify the cause of the problem. Thank you for your patience while we look into this."
+  }
+}
+== Unclear complaint after the fix
+{
+  "queue": "review",
+  "prediction": {
+    "category": "no_connection",
+    "score": 0.4382179724609097,
+    "modelVersion": "fwa-v2"
+  },
+  "redacted": [],
+  "status": "ok",
+  "reason": null,
+  "note": {
+    "summary": "Customer reported that the service is not working properly and requested a resolution. The specific category and fault details are unclear and missing from the report.",
+    "recommendedAction": "remote_check",
+    "customerReply": "Hello, thank you for reaching out. I understand you need help with your service. Could you please share more details about the specific issue you are experiencing so we can investigate further?"
+  }
+}

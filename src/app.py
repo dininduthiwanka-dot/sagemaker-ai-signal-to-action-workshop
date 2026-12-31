@@ -31,7 +31,7 @@ def triage(message, runtime, model, config):
         "queue": prediction["category"] if confident else "review",
         "prediction": prediction,
         "redacted": found,
-        **handover_note(model, config, safe_text, prediction["category"]),
+        **handover_note(model, config, safe_text, prediction["category"] if confident else "unclear"),
     }
 
 

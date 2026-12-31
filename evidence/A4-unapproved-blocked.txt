@@ -1,0 +1,2 @@
+deploy	Deploy and verify the approved model package	2026-12-31T08:05:09.0397537Z Deployment blocked. The package must be Approved and Completed. Found approval=PendingManualApproval, status=Completed.
+deploy	Deploy and verify the approved model package	2026-12-31T08:05:09.0413432Z ##[error]Process completed with exit code 3.

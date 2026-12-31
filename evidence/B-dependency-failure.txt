@@ -1,0 +1,47 @@
+== complaint
+{
+  "queue": "no_connection",
+  "prediction": {
+    "category": "no_connection",
+    "score": 0.9554966376568795,
+    "modelVersion": "fwa-v2"
+  },
+  "redacted": [],
+  "status": "manual_review",
+  "reason": "dependency_failure:HTTPError",
+  "detail": 401,
+  "note": null
+}
+== complaint-pii
+{
+  "queue": "no_connection",
+  "prediction": {
+    "category": "no_connection",
+    "score": 0.7754083774316438,
+    "modelVersion": "fwa-v2"
+  },
+  "redacted": [
+    "EMAIL",
+    "NIC",
+    "PHONE",
+    "ACCOUNT"
+  ],
+  "status": "manual_review",
+  "reason": "dependency_failure:HTTPError",
+  "detail": 401,
+  "note": null
+}
+== complaint-billing
+{
+  "queue": "billing_recharge",
+  "prediction": {
+    "category": "billing_recharge",
+    "score": 0.85585262090523,
+    "modelVersion": "fwa-v2"
+  },
+  "redacted": [],
+  "status": "manual_review",
+  "reason": "dependency_failure:HTTPError",
+  "detail": 401,
+  "note": null
+}

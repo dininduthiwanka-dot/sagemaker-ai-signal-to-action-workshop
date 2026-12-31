@@ -1,0 +1,4 @@
+deploy	Deploy and verify the approved model package	2026-12-31T08:08:40.0051411Z CloudFormation stack status: CREATE_IN_PROGRESS
+deploy	Deploy and verify the approved model package	2026-12-31T08:11:29.4704783Z CloudFormation stack status: CREATE_COMPLETE
+deploy	Deploy and verify the approved model package	2026-12-31T08:11:36.3923840Z |  fwa-complaint-triage |  InService  |
+deploy	Deploy and verify the approved model package	2026-12-31T08:11:37.1989089Z {"category": "no_connection", "score": 0.9554966376568795, "modelVersion": "fwa-v2"}

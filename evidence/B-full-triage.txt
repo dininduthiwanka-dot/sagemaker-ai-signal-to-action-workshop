@@ -1,0 +1,56 @@
+== complaint
+{
+  "queue": "no_connection",
+  "prediction": {
+    "category": "no_connection",
+    "score": 0.9554966376568795,
+    "modelVersion": "fwa-v2"
+  },
+  "redacted": [],
+  "status": "ok",
+  "reason": null,
+  "note": {
+    "summary": "Customer reports total loss of internet service starting this morning, with the router signal light currently unlit.",
+    "recommendedAction": "remote_check",
+    "customerReply": "Hello. I understand you are currently without internet and the router light is off. Let us run a remote diagnostic on our end to check the line status and find the cause of the issue."
+  }
+}
+== complaint-pii
+{
+  "queue": "no_connection",
+  "prediction": {
+    "category": "no_connection",
+    "score": 0.7754083774316438,
+    "modelVersion": "fwa-v2"
+  },
+  "redacted": [
+    "EMAIL",
+    "NIC",
+    "PHONE",
+    "ACCOUNT"
+  ],
+  "status": "ok",
+  "reason": null,
+  "note": {
+    "summary": "Customer reports complete loss of internet service starting last night. No personal details or account specifics retained per security policy.",
+    "recommendedAction": "remote_check",
+    "customerReply": "Hello. I am sorry to hear you are experiencing a loss of internet connection. We are reviewing your connection status from our end to identify the cause and will provide an update shortly. Thank you for your patience."
+  }
+}
+== complaint-billing
+{
+  "queue": "billing_recharge",
+  "prediction": {
+    "category": "billing_recharge",
+    "score": 0.85585262090523,
+    "modelVersion": "fwa-v2"
+  },
+  "redacted": [],
+  "status": "ok",
+  "reason": null,
+  "note": {
+    "summary": "Customer recharged yesterday, but data balance has not updated. Account verification needed.",
+    "recommendedAction": "billing_review",
+    "customerReply": "Thank you for reaching out to us. We understand you are missing your data balance after yesterday's recharge. We are reviewing your transaction details right now and will update you shortly."
+  }
+}

@@ -1,0 +1,5 @@
+== Signed request
+{"category": "no_connection", "score": 0.9554966376568795, "modelVersion": "fwa-v2"}
+== Request without credentials
+{"message":"Missing Authentication Token"}
+HTTP status: 403
