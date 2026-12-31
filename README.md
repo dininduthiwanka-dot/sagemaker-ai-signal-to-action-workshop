@@ -6,22 +6,7 @@ All complaints, names and numbers in this repository are synthetic.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  subgraph Build[SageMaker Pipeline]
-    D[Synthetic CSV in S3] --> T[Train on Lambda] --> E[Evaluate on Lambda] --> G{Recall and F1 gate}
-    G -- fail --> X[Stop, not registered]
-  end
-  G -- pass --> R[Model Registry, pending]
-  R --> A[Human approval] --> C[GitHub Actions via OIDC]
-  C --> P[SageMaker endpoint]
-  U[Agent, IAM signed] --> L[Redact locally] --> P
-  P --> B[Gemini API with safety filters] --> V{Validate output}
-  V -- valid --> O[Draft note for agent]
-  V -- invalid --> M[Manual review]
-  P -. failure .-> M
-  B -. failure or blocked .-> M
-```
+![Architecture of the complaint triage prototype](docs/architecture/fwa-triage.png)
 
 ## Prerequisites
 
